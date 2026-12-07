@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /crew/
 
 Sitemap: https://overdrivemusicstudio.com.au/sitemap.xml

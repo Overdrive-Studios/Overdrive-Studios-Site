@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Overdrive Crew</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0e6b80">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one narrow working column built for phones, tabs under the header, cards for every offer or shift. */
+:root {
+  --bg: #eefafc; --surface: #ffffff; --line: #c5e4ea; --fg: #0b2a33; --muted: #4a6a73;
+  --brand: #0e6b80; --brand-ink: #ffffff; --hl: #7b2fa3;
+  --good: #1b7a45; --warn: #9a5b00; --bad: #b3261e;
+  --font-display: "Bungee", "Impact", sans-serif; --font-body: "Instrument Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b2a33; --surface: #123845; --line: #24505f; --fg: #e8f7fa; --muted: #9cc3cc;
+  --brand: #3fd0ec; --brand-ink: #062229; --hl: #d9a6f2; --good: #62d08e; --warn: #f0b45a; --bad: #ff8f87; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0b2a33; --surface: #123845; --line: #24505f; --fg: #e8f7fa; --muted: #9cc3cc;
+  --brand: #3fd0ec; --brand-ink: #062229; --hl: #d9a6f2; --good: #62d08e; --warn: #f0b45a; --bad: #ff8f87; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.wrap { max-width: 56rem; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 4rem max(16px, env(safe-area-inset-right)); }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 1.1rem 0 0.8rem; }
+.brand { font-family: var(--font-display); font-size: 1.25rem; color: var(--hl); }
+.brand small { display: block; font-family: var(--font-body); font-size: 0.82rem; color: var(--muted); }
+.who { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--muted); min-width: 0; }
+.who span { overflow-wrap: anywhere; }
+.tabs { display: flex; gap: 0.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem; margin-bottom: 1.1rem; overflow-x: auto; }
+.tab { flex: 1 0 auto; border: 0; background: none; padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); }
+.btn { border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); border-radius: 0.6rem; padding: 0.55rem 1rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+.btn.ghost { background: none; color: var(--fg); border-color: var(--line); }
+.btn.good { background: var(--good); border-color: var(--good); color: #fff; }
+.btn.danger { background: none; color: var(--bad); border-color: var(--bad); }
+.btn.small { padding: 0.25rem 0.65rem; font-size: 0.9rem; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.55rem 0.65rem; min-width: 0; }
+textarea { min-height: 4.5rem; resize: vertical; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 0.9rem; padding: 1rem 1.1rem; }
+.card + .card { margin-top: 0.8rem; }
+.stack { display: grid; gap: 0.8rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.notice { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 0.6rem; padding: 0.7rem 1rem; margin-bottom: 1rem; }
+.notice.err { border-left-color: var(--bad); }
+.empty { border: 1px dashed var(--line); border-radius: 0.9rem; padding: 1.4rem; text-align: center; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.row.between { justify-content: space-between; }
+h2.sec { font-size: 1.05rem; margin: 1.4rem 0 0.6rem; }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 0.05rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.pill.offered { color: var(--warn); border-color: var(--warn); } .pill.accepted { color: var(--good); border-color: var(--good); }
+.pill.declined, .pill.cancelled { color: var(--bad); border-color: var(--bad); }
+.pill.avail { color: var(--good); border-color: var(--good); } .pill.unavail { color: var(--bad); border-color: var(--bad); } .pill.clash { color: var(--warn); border-color: var(--warn); }
+
+/* sign in */
+.signin { max-width: 26rem; margin: 2.5rem auto 0; }
+.signin h1 { font-size: 1.3rem; margin-bottom: 0.4rem; }
+.signin .stack { margin-top: 1rem; }
+.or { text-align: center; color: var(--muted); font-size: 0.9rem; }
+
+/* offers and shifts */
+.offer h3, .shift h3 { font-size: 1.1rem; overflow-wrap: anywhere; }
+.when { font-weight: 600; font-variant-numeric: tabular-nums; }
+.offer .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
+.offer .btns .btn { padding: 0.7rem 1rem; font-size: 1.02rem; }
+.notes { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0.3rem; }
+.people { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.people li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.35rem 0.6rem; }
+.people .nm { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.people select { width: auto; padding: 0.2rem 0.4rem; }
+.meter { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter.full { color: var(--good); }
+
+/* availability calendar (crew) */
+.weeks { display: grid; gap: 0.5rem; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; }
+.dow { text-align: center; font-size: 0.75rem; color: var(--muted); }
+.day { border: 1px solid var(--line); background: var(--surface); border-radius: 0.5rem; padding: 0.3rem 0; text-align: center; cursor: pointer; min-height: 3.4rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.day .d { font-weight: 600; } .day .m { font-size: 0.68rem; color: var(--muted); } .day .s { display: block; font-size: 0.68rem; font-weight: 600; }
+.day[data-s="available"] { background: color-mix(in srgb, var(--good) 18%, var(--surface)); border-color: var(--good); }
+.day[data-s="unavailable"] { background: color-mix(in srgb, var(--bad) 16%, var(--surface)); border-color: var(--bad); }
+.day[data-job="accepted"] { outline: 2px solid var(--brand); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; font-size: 0.85rem; color: var(--muted); margin: 0.4rem 0 0.8rem; }
+
+/* availability grid (admin) */
+.gridwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--surface); }
+table.grid { border-collapse: collapse; width: 100%; min-width: 44rem; font-size: 0.85rem; }
+.grid th, .grid td { border-bottom: 1px solid var(--line); padding: 0.3rem 0.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.grid th:first-child, .grid td:first-child { text-align: left; padding-left: 0.6rem; position: sticky; left: 0; background: var(--surface); min-width: 7rem; max-width: 9rem; overflow-wrap: anywhere; }
+.grid th { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
+.grid td.a { background: color-mix(in srgb, var(--good) 20%, var(--surface)); color: var(--good); font-weight: 600; }
+.grid td.u { background: color-mix(in srgb, var(--bad) 18%, var(--surface)); color: var(--bad); font-weight: 600; }
+.grid td.w { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.grid td.o { background: color-mix(in srgb, var(--warn) 25%, var(--surface)); color: var(--warn); font-weight: 600; }
+.grid .we { background-image: linear-gradient(rgba(127,127,127,0.07), rgba(127,127,127,0.07)); }
+
+/* dialogs and forms */
+dialog { width: min(36rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 1rem; padding: 1.2rem; }
+dialog::backdrop { background: rgba(4, 16, 21, 0.6); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+.form .full { grid-column: 1 / -1; }
+.form label, .field { display: grid; gap: 0.2rem; font-size: 0.9rem; font-weight: 500; min-width: 0; }
+.form .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
+.picks { display: grid; gap: 0.35rem; }
+.pick { display: flex !important; align-items: center; gap: 0.6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.4rem 0.6rem; font-weight: 500; }
+.pick input { width: auto; flex: none; }
+.pick .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 32rem) { .form { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Overdrive Crew<small id="biz">Sound and lighting crew scheduling</small></div>
+    <div class="who hidden" id="who"><span id="who-email"></span><button class="btn ghost small" id="signout" type="button">Sign out</button></div>
+  </header>
+  <div id="notice" class="notice hidden" role="status"></div>
+  <div id="app"></div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.CREW_CONFIG || {};
+  var app = document.getElementById("app");
+  var auth = null, db = null, user = null, unsubs = [];
+  var state = { role: null, tab: null, crewDoc: null, crew: {}, shifts: [], offers: [], avail: [], myOffers: [], myAvail: [], shiftFilter: "upcoming", gridOffset: 0, editing: null };
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(label, cls, fn) { var b = el("button", "btn " + (cls || ""), label); b.type = "button"; if (fn) b.addEventListener("click", fn); return b; }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseDate(s) { if (!s) return null; var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function todayDate() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function fmtDate(s) { var d = parseDate(s); return d ? d.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" }) : ""; }
+  function fmtShort(s) { var d = parseDate(s); return d ? d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }) : ""; }
+  function fmtTime(t) { if (!t) return ""; var p = t.split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + ":" + m + (h < 12 ? " am" : " pm"); }
+  function timeRange(o) { return o.start ? (fmtTime(o.start) + (o.end ? " to " + fmtTime(o.end) : "")) : "Time to be confirmed"; }
+  function norm(e) { return (e || "").trim().toLowerCase(); }
+  function isAdminEmail(e) { return norm(e) === norm(CFG.adminEmail); }
+  function notice(msg, err) { var n = $("notice"); if (!msg) { n.classList.add("hidden"); return; } n.textContent = msg; n.classList.toggle("err", !!err); n.classList.remove("hidden"); }
+  function fail(e) { notice("That did not save" + (e && e.message ? " (" + e.message + ")" : "") + ". Check your connection and try again.", true); }
+  function stop() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
+  function listen(q, cb) { unsubs.push(q.onSnapshot(cb, function (e) { notice("Could not load data" + (e && e.code === "permission-denied" ? ": your account does not have access." : "."), true); })); }
+  function docs(snap) { var out = []; snap.forEach(function (d) { var v = d.data(); v.id = d.id; out.push(v); }); return out; }
+  function smsLink(phone, body) { var n = (phone || "").replace(/[^\d+]/g, ""); return "sms:" + n + "?&body=" + encodeURIComponent(body); }
+  function pageUrl() { return location.origin + location.pathname; }
+  function offerMessage(o) {
+    return "Hi " + (o.name || "").split(" ")[0] + ", I have work for you: " + o.title + ", " + fmtDate(o.date) + (o.start ? ", " + timeRange(o) : "") +
+      (o.venue ? " at " + o.venue : "") + ". Accept or decline here: " + pageUrl() + " (sign in with " + o.email + "). " + (CFG.businessName || "");
+  }
+
+  /* ---------- setup / sign in ---------- */
+  function configured() { var f = CFG.firebase || {}; return f.apiKey && String(f.apiKey).indexOf("PASTE") !== 0 && f.projectId && String(f.projectId).indexOf("PASTE") !== 0; }
+  function screenSetup() {
+    clear(app); var c = el("div", "card signin");
+    c.appendChild(el("h1", null, "Setup needed"));
+    c.appendChild(el("p", "muted", "The crew app is not connected to its database yet. Open crew/firebase-config.js and paste in the Firebase settings, then reload this page."));
+    app.appendChild(c);
+  }
+  function screenSignIn(msg, needEmail) {
+    clear(app); $("who").classList.add("hidden");
+    var c = el("div", "card signin"); c.appendChild(el("h1", null, needEmail ? "Confirm your email" : "Sign in"));
+    c.appendChild(el("p", "muted", needEmail ? "Enter the email you asked for the sign-in link with." : "Use the email address Tony has on your crew profile."));
+    if (msg) c.appendChild(el("p", "small", msg));
+    var s = el("div", "stack"); var f = el("div", "field"); var lab = el("label", null, "Email"); lab.setAttribute("for", "si-email");
+    var inp = el("input"); inp.type = "email"; inp.id = "si-email"; inp.autocomplete = "email"; inp.inputMode = "email";
+    try { var st = localStorage.getItem("crewEmail"); if (st) inp.value = st; } catch (e) {}
+    f.appendChild(lab); f.appendChild(inp); s.appendChild(f);
+    var go = btn(needEmail ? "Finish signing in" : "Email me a sign-in link", "", function () {
+      var em = norm(inp.value); if (!em || em.indexOf("@") < 1) { notice("Enter a valid email address.", true); return; }
+      notice(""); go.disabled = true;
+      if (needEmail) {
+        auth.signInWithEmailLink(em, location.href).then(function () { history.replaceState(null, "", pageUrl()); }).catch(function (e) { go.disabled = false; fail(e); });
+      } else {
+        auth.sendSignInLinkToEmail(em, { url: pageUrl(), handleCodeInApp: true }).then(function () {
+          try { localStorage.setItem("crewEmail", em); } catch (e) {}
+          screenSignIn("We sent a sign-in link to " + em + ". Open it on this phone. Check your spam folder if it is not there in a minute.");
+        }).catch(function (e) { go.disabled = false; fail(e); });
+      }
+    });
+    s.appendChild(go);
+    if (!needEmail) {
+      s.appendChild(el("div", "or", "or"));
+      s.appendChild(btn("Continue with Google", "ghost", function () {
+        notice(""); auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) { if (e && e.code !== "auth/popup-closed-by-user") fail(e); });
+      }));
+    }
+    c.appendChild(s); app.appendChild(c);
+  }
+
+  /* ---------- tabs ---------- */
+  function tabs(list) {
+    var t = el("div", "tabs"); t.setAttribute("role", "tablist");
+    list.forEach(function (x) {
+      var b = el("button", "tab", x[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", state.tab === x[0] ? "true" : "false");
+      b.addEventListener("click", function () { state.tab = x[0]; render(); }); t.appendChild(b);
+    });
+    return t;
+  }
+
+  /* ---------- crew view ---------- */
+  function myAccepted() { return state.myOffers.filter(function (o) { return o.status === "accepted"; }); }
+  function crewOffers() {
+    var box = el("div"); var t0 = iso(todayDate());
+    var live = state.myOffers.filter(function (o) { return o.date >= t0 && o.status !== "cancelled"; }).sort(function (a, b) { return (a.date + (a.start || "")) < (b.date + (b.start || "")) ? -1 : 1; });
+    var pending = live.filter(function (o) { return o.status === "offered"; });
+    box.appendChild(el("h2", "sec", "Waiting for your answer"));
+    if (!pending.length) box.appendChild(el("div", "empty", "No new offers right now."));
+    var st = el("div", "stack");
+    pending.forEach(function (o) { st.appendChild(offerCard(o)); }); box.appendChild(st);
+    var mine = live.filter(function (o) { return o.status === "accepted"; });
+    box.appendChild(el("h2", "sec", "Your confirmed work"));
+    if (!mine.length) box.appendChild(el("div", "empty", "Nothing confirmed yet."));
+    var st2 = el("div", "stack"); mine.forEach(function (o) { st2.appendChild(offerCard(o)); }); box.appendChild(st2);
+    var cancelled = state.myOffers.filter(function (o) { return o.date >= t0 && o.status === "cancelled"; });
+    if (cancelled.length) {
+      box.appendChild(el("h2", "sec", "Cancelled by Tony"));
+      var st3 = el("div", "stack"); cancelled.forEach(function (o) { var c = el("div", "card"); c.appendChild(el("strong", null, o.title)); c.appendChild(el("div", "muted small", fmtDate(o.date) + ". This job was cancelled.")); st3.appendChild(c); }); box.appendChild(st3);
+    }
+    var declined = live.filter(function (o) { return o.status === "declined"; });
+    if (declined.length) {
+      box.appendChild(el("h2", "sec", "You declined"));
+      var st4 = el("div", "stack"); declined.forEach(function (o) { st4.appendChild(offerCard(o)); }); box.appendChild(st4);
+    }
+    return box;
+  }
+  function offerCard(o) {
+    var c = el("div", "card offer"); var top = el("div", "row between");
+    top.appendChild(el("h3", null, o.title)); top.appendChild(el("span", "pill " + o.status, o.status === "offered" ? "Needs answer" : o.status === "accepted" ? "Confirmed" : "Declined")); c.appendChild(top);
+    c.appendChild(el("div", "when", fmtDate(o.date))); c.appendChild(el("div", null, timeRange(o)));
+    if (o.venue) c.appendChild(el("div", "muted", o.venue));
+    if (o.notes) c.appendChild(el("div", "notes", o.notes));
+    var clash = myAccepted().filter(function (x) { return x.date === o.date && x.id !== o.id; })[0];
+    var un = state.myAvail.filter(function (a) { return a.date === o.date && a.state === "unavailable"; })[0];
+    if (o.status !== "accepted" && (clash || un)) c.appendChild(el("p", "small", clash ? "You are already confirmed for " + clash.title + " that day." : "You marked this day as unavailable."));
+    var b = el("div", "btns");
+    function answer(s) { return function (ev) { ev.target.disabled = true; db.collection("offers").doc(o.id).update({ status: s, respondedAt: Date.now() }).catch(function (e) { ev.target.disabled = false; fail(e); }); }; }
+    if (o.status === "offered") { b.appendChild(btn("Accept", "good", answer("accepted"))); b.appendChild(btn("Decline", "danger", answer("declined"))); }
+    else if (o.status === "accepted") { b.style.gridTemplateColumns = "1fr"; b.appendChild(btn("I can no longer make it", "danger", answer("declined"))); }
+    else { b.style.gridTemplateColumns = "1fr"; b.appendChild(btn("Change my mind: accept", "good", answer("accepted"))); }
+    c.appendChild(b);
+    if (o.status === "accepted" && CFG.contactPhone) c.appendChild(el("p", "muted small", "Questions? Call " + CFG.contactPhone + "."));
+    return c;
+  }
+  function availabilityEditor() {
+    var box = el("div");
+    box.appendChild(el("h2", "sec", "When can you work?"));
+    box.appendChild(el("p", "muted small", "Tap a day to cycle: available, unavailable, then blank. Tony sees this when he picks crew. Blank means you have not said."));
+    var lg = el("div", "legend"); ["Available", "Unavailable", "Confirmed job"].forEach(function (t) { lg.appendChild(el("span", null, t)); });
+    var map = {}; state.myAvail.forEach(function (a) { map[a.date] = a.state; });
+    var jobs = {}; myAccepted().forEach(function (o) { jobs[o.date] = o.title; });
+    var start = todayDate(); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    var wk = el("div", "weeks"); var dow = el("div", "week"); ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (d) { dow.appendChild(el("div", "dow", d)); }); wk.appendChild(dow);
+    var email = norm(user.email), t0 = todayDate();
+    for (var w = 0; w < 10; w++) {
+      var row = el("div", "week");
+      for (var i = 0; i < 7; i++) {
+        (function (d) {
+          var key = iso(d), s = map[key], b = el("button", "day"); b.type = "button";
+          if (s) b.setAttribute("data-s", s); if (jobs[key]) b.setAttribute("data-job", "accepted");
+          var past = d < t0; b.disabled = past; if (past) b.style.opacity = "0.4";
+          b.appendChild(el("span", "d", String(d.getDate()))); b.appendChild(el("span", "m", d.getDate() === 1 || (w === 0 && i === 0) ? d.toLocaleDateString("en-AU", { month: "short" }) : " "));
+          b.appendChild(el("span", "s", jobs[key] ? "Job" : s === "available" ? "Free" : s === "unavailable" ? "No" : " "));
+          b.setAttribute("aria-label", fmtDate(key) + ": " + (jobs[key] ? "confirmed job" : s || "not set"));
+          b.addEventListener("click", function () {
+            var ref = db.collection("availability").doc(email + "__" + key);
+            var p = !s ? ref.set({ email: email, date: key, state: "available", updatedAt: Date.now() }) : s === "available" ? ref.set({ email: email, date: key, state: "unavailable", updatedAt: Date.now() }) : ref.delete();
+            p.catch(fail);
+          });
+          row.appendChild(b);
+        })(new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + i));
+      }
+      wk.appendChild(row);
+    }
+    box.appendChild(lg); box.appendChild(wk); return box;
+  }
+  function crewApp() {
+    if (!state.tab) state.tab = "offers";
+    var f = document.createDocumentFragment();
+    f.appendChild(tabs([["offers", "My offers"], ["avail", "My availability"]]));
+    f.appendChild(state.tab === "avail" ? availabilityEditor() : crewOffers());
+    return f;
+  }
+
+  /* ---------- admin view ---------- */
+  function activeCrew() { return Object.keys(state.crew).map(function (k) { return state.crew[k]; }).filter(function (c) { return c.active !== false; }).sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); }); }
+  function offersOf(shiftId) { return state.offers.filter(function (o) { return o.shiftId === shiftId; }).sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); }); }
+  function availState(email, date) { var a = state.avail.filter(function (x) { return x.email === email && x.date === date; })[0]; return a ? a.state : null; }
+  function otherJob(email, date, shiftId) { return state.offers.filter(function (o) { return o.email === email && o.date === date && o.shiftId !== shiftId && (o.status === "accepted" || o.status === "offered"); })[0]; }
+
+  function adminShifts() {
+    var box = el("div"), t0 = iso(todayDate());
+    var bar = el("div", "row between");
+    var fl = el("div", "row"); [["upcoming", "Upcoming"], ["past", "Past"]].forEach(function (x) { var b = btn(x[1], state.shiftFilter === x[0] ? "small" : "ghost small", function () { state.shiftFilter = x[0]; render(); }); fl.appendChild(b); });
+    bar.appendChild(fl); bar.appendChild(btn("New shift", "", function () { openShift(null); })); box.appendChild(bar);
+    var list = state.shifts.filter(function (s) { return state.shiftFilter === "past" ? s.date < t0 : s.date >= t0; }).sort(function (a, b) { return (a.date + (a.start || "")) < (b.date + (b.start || "")) ? (state.shiftFilter === "past" ? 1 : -1) : (state.shiftFilter === "past" ? -1 : 1); });
+    var st = el("div", "stack"); st.style.marginTop = "1rem";
+    if (!list.length) st.appendChild(el("div", "empty", state.shiftFilter === "past" ? "No past shifts." : "No upcoming shifts. Press New shift to offer work to your crew."));
+    list.forEach(function (s) {
+      var os = offersOf(s.id), acc = os.filter(function (o) { return o.status === "accepted"; }).length, need = +s.needed || 0;
+      var c = el("div", "card shift"); var top = el("div", "row between"); top.appendChild(el("h3", null, s.title));
+      if (s.status === "cancelled") top.appendChild(el("span", "pill cancelled", "Cancelled")); else if (need) { var m = el("span", "meter" + (acc >= need ? " full" : ""), acc + " of " + need + " confirmed"); top.appendChild(m); }
+      c.appendChild(top); c.appendChild(el("div", "when", fmtDate(s.date))); c.appendChild(el("div", null, timeRange(s)));
+      if (s.venue) c.appendChild(el("div", "muted", s.venue)); if (s.notes) c.appendChild(el("div", "notes muted small", s.notes));
+      var ul = el("ul", "people");
+      if (!os.length) ul.appendChild(el("li", "muted small", "Nobody offered yet. Press Edit to pick crew."));
+      os.forEach(function (o) {
+        var li = el("li"); li.appendChild(el("span", "nm", o.name || o.email));
+        if (s.status === "cancelled") { li.appendChild(el("span", "pill cancelled", "Cancelled")); }
+        else {
+          var sel = el("select"); sel.setAttribute("aria-label", "Status for " + (o.name || o.email));
+          [["offered", "Offered"], ["accepted", "Accepted"], ["declined", "Declined"]].forEach(function (x) { var op = el("option", null, x[1]); op.value = x[0]; if (o.status === x[0]) op.selected = true; sel.appendChild(op); });
+          sel.addEventListener("change", function () { db.collection("offers").doc(o.id).update({ status: sel.value, respondedAt: Date.now() }).catch(fail); });
+          li.appendChild(sel);
+          var cr = state.crew[o.email]; if (cr && cr.phone && o.status === "offered") { var a = el("a", "btn ghost small", "Text offer"); a.href = smsLink(cr.phone, offerMessage(o)); li.appendChild(a); }
+          var rm = btn("Remove", "danger small", function () { db.collection("offers").doc(o.id).delete().catch(fail); }); li.appendChild(rm);
+        }
+        ul.appendChild(li);
+      });
+      c.appendChild(ul);
+      var acts = el("div", "row"); acts.style.marginTop = "0.8rem";
+      acts.appendChild(btn("Edit", "ghost small", function () { openShift(s); }));
+      if (s.status !== "cancelled") acts.appendChild(btn("Cancel shift", "danger small", function () { cancelShift(s); }));
+      acts.appendChild(btn(state.armDel === s.id ? "Press again to delete" : "Delete", "danger small", function () { deleteShift(s); }));
+      c.appendChild(acts); st.appendChild(c);
+    });
+    box.appendChild(st); return box;
+  }
+  function cancelShift(s) {
+    var b = db.batch(); b.update(db.collection("shifts").doc(s.id), { status: "cancelled" });
+    offersOf(s.id).forEach(function (o) { b.update(db.collection("offers").doc(o.id), { status: "cancelled" }); });
+    b.commit().catch(fail);
+  }
+  function deleteShift(s) {
+    if (state.armDel !== s.id) { state.armDel = s.id; render(); setTimeout(function () { if (state.armDel === s.id) { state.armDel = null; render(); } }, 4000); return; }
+    state.armDel = null; var b = db.batch(); b.delete(db.collection("shifts").doc(s.id));
+    offersOf(s.id).forEach(function (o) { b.delete(db.collection("offers").doc(o.id)); }); b.commit().catch(fail);
+  }
+
+  /* shift dialog */
+  function openShift(s) {
+    state.editing = s ? s.id : null;
+    var d = $("shift-dlg"); if (!d) return;
+    $("sh-title-h").textContent = s ? "Edit shift" : "New shift";
+    var v = s || {};
+    $("sh-title").value = v.title || ""; $("sh-date").value = v.date || ""; $("sh-start").value = v.start || ""; $("sh-end").value = v.end || "";
+    $("sh-venue").value = v.venue || ""; $("sh-needed").value = v.needed || ""; $("sh-notes").value = v.notes || "";
+    pickList(); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  }
+  function pickList() {
+    var box = $("sh-picks"); clear(box); var date = $("sh-date").value, sid = state.editing;
+    var offered = {}; if (sid) offersOf(sid).forEach(function (o) { offered[o.email] = true; });
+    var crew = activeCrew().filter(function (c) { return !offered[c.email]; });
+    if (!activeCrew().length) { box.appendChild(el("div", "empty", "Add people on the Crew tab first.")); return; }
+    if (!crew.length) { box.appendChild(el("div", "muted small", "Everyone is already offered this shift.")); return; }
+    crew.forEach(function (c) {
+      var lab = el("label", "pick"); var cb = el("input"); cb.type = "checkbox"; cb.value = c.email; lab.appendChild(cb); lab.appendChild(el("span", "nm", c.name || c.email));
+      if (c.role) lab.appendChild(el("span", "muted small", c.role));
+      if (date) {
+        var a = availState(c.email, date), oj = otherJob(c.email, date, sid);
+        if (a === "unavailable") lab.appendChild(el("span", "pill unavail", "Unavailable")); else if (a === "available") lab.appendChild(el("span", "pill avail", "Available"));
+        if (oj) lab.appendChild(el("span", "pill clash", oj.status === "accepted" ? "Working: " + oj.title : "Offered: " + oj.title));
+      }
+      box.appendChild(lab);
+    });
+  }
+  function saveShift(ev) {
+    ev.preventDefault();
+    var data = { title: $("sh-title").value.trim(), date: $("sh-date").value, start: $("sh-start").value, end: $("sh-end").value, venue: $("sh-venue").value.trim(), notes: $("sh-notes").value.trim(), needed: +$("sh-needed").value || 0 };
+    if (!data.title || !data.date) return;
+    var id = state.editing || db.collection("shifts").doc().id, b = db.batch();
+    var ref = db.collection("shifts").doc(id);
+    if (state.editing) { b.update(ref, data); offersOf(id).forEach(function (o) { b.update(db.collection("offers").doc(o.id), { title: data.title, date: data.date, start: data.start, end: data.end, venue: data.venue, notes: data.notes }); }); }
+    else b.set(ref, Object.assign({ status: "open", createdAt: Date.now() }, data));
+    document.querySelectorAll("#sh-picks input:checked").forEach(function (cb) {
+      var c = state.crew[cb.value]; if (!c) return;
+      b.set(db.collection("offers").doc(id + "_" + c.email), { shiftId: id, email: c.email, name: c.name || c.email, title: data.title, date: data.date, start: data.start, end: data.end, venue: data.venue, notes: data.notes, status: "offered", offeredAt: Date.now() });
+    });
+    var sv = $("sh-save"); sv.disabled = true;
+    b.commit().then(function () { closeShift(); }).catch(fail).then(function () { sv.disabled = false; });
+  }
+  function closeShift() { var d = $("shift-dlg"); if (d.close) d.close(); else d.removeAttribute("open"); }
+
+  /* crew management */
+  function adminCrew() {
+    var box = el("div");
+    box.appendChild(el("h2", "sec", "Add someone to the crew"));
+    var form = el("form", "card form"); form.id = "crew-form"; form.setAttribute("novalidate", "");
+    function f(id, label, type, full, ph) { var l = el("label", full ? "full" : null, label); var i = el("input"); i.id = id; i.type = type; if (ph) i.placeholder = ph; l.appendChild(i); form.appendChild(l); return i; }
+    f("c-name", "Name", "text", false); f("c-email", "Email they will sign in with", "email", false, "name@gmail.com"); f("c-phone", "Mobile", "tel", false); f("c-role", "Role or skills", "text", false, "FOH, monitors, lighting, stagehand");
+    var act = el("div", "full actions"); var add = el("button", "btn", "Add to crew"); add.type = "submit"; act.appendChild(add); form.appendChild(act);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault(); var em = norm($("c-email").value), nm = $("c-name").value.trim();
+      if (!nm || em.indexOf("@") < 1) { notice("Enter a name and a valid email.", true); return; } notice("");
+      db.collection("crew").doc(em).set({ name: nm, email: em, phone: $("c-phone").value.trim(), role: $("c-role").value.trim(), active: true, addedAt: Date.now() }, { merge: true }).then(function () { form.reset(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); render(); }).catch(fail);
+    });
+    box.appendChild(form);
+    box.appendChild(el("h2", "sec", "Crew list"));
+    var people = Object.keys(state.crew).map(function (k) { return state.crew[k]; }).sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); });
+    if (!people.length) box.appendChild(el("div", "empty", "Nobody yet. Add your first crew member above."));
+    var st = el("div", "stack");
+    people.forEach(function (p) {
+      var c = el("div", "card"); var r = el("div", "row between"); var nm = el("div"); nm.appendChild(el("strong", null, p.name || p.email));
+      if (p.active === false) nm.appendChild(el("span", "pill cancelled", "Inactive")); r.appendChild(nm);
+      var acts = el("div", "row");
+      if (p.phone) { var a = el("a", "btn ghost small", "Text invite"); a.href = smsLink(p.phone, "Hi " + (p.name || "").split(" ")[0] + ", you are on the " + (CFG.businessName || "Overdrive") + " crew list. Sign in here to see work offers and set when you are free: " + pageUrl() + " (use " + p.email + ")"); acts.appendChild(a); }
+      acts.appendChild(btn(p.active === false ? "Make active" : "Make inactive", "ghost small", function () { db.collection("crew").doc(p.email).update({ active: p.active === false }).catch(fail); }));
+      acts.appendChild(btn(state.armCrew === p.email ? "Press again to remove" : "Remove", "danger small", function () {
+        if (state.armCrew !== p.email) { state.armCrew = p.email; render(); setTimeout(function () { if (state.armCrew === p.email) { state.armCrew = null; render(); } }, 4000); return; }
+        state.armCrew = null; db.collection("crew").doc(p.email).delete().catch(fail);
+      }));
+      r.appendChild(acts); c.appendChild(r);
+      c.appendChild(el("div", "muted small", [p.email, p.phone, p.role].filter(Boolean).join("  ·  "))); st.appendChild(c);
+    });
+    box.appendChild(st); return box;
+  }
+
+  /* availability grid */
+  function adminAvail() {
+    var box = el("div"); var bar = el("div", "row between");
+    bar.appendChild(el("h2", "sec", "Who is free")); bar.firstChild.style.margin = "0";
+    var nav = el("div", "row"); nav.appendChild(btn("Earlier", "ghost small", function () { state.gridOffset = Math.max(0, state.gridOffset - 14); render(); })); nav.appendChild(btn("Later", "ghost small", function () { state.gridOffset += 14; render(); })); bar.appendChild(nav); box.appendChild(bar);
+    var lg = el("div", "legend"); [["Free \u2713", "good"], ["Unavailable x", "bad"], ["Working W", "brand"], ["Offered ?", "warn"]].forEach(function (x) { var sp = el("span", null, x[0]); sp.style.color = "var(--" + x[1] + ")"; sp.style.fontWeight = "600"; lg.appendChild(sp); });
+    lg.appendChild(el("span", null, "Blank: not set")); box.appendChild(lg);
+    var crew = activeCrew(); if (!crew.length) { box.appendChild(el("div", "empty", "Add people on the Crew tab first.")); return box; }
+    var days = []; var s0 = todayDate(); s0.setDate(s0.getDate() + state.gridOffset); for (var i = 0; i < 14; i++) days.push(new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + i));
+    var wrap = el("div", "gridwrap"), tb = el("table", "grid"), hr = el("tr"); hr.appendChild(el("th", null, "Crew"));
+    days.forEach(function (d) { var th = el("th", d.getDay() % 6 === 0 ? "we" : null); th.appendChild(document.createTextNode(d.toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 2))); th.appendChild(document.createElement("br")); th.appendChild(document.createTextNode(d.getDate() + "/" + (d.getMonth() + 1))); hr.appendChild(th); });
+    var th = el("thead"); th.appendChild(hr); tb.appendChild(th); var tbody = el("tbody");
+    crew.forEach(function (c) {
+      var tr = el("tr"); tr.appendChild(el("td", null, c.name || c.email));
+      days.forEach(function (d) {
+        var key = iso(d), a = availState(c.email, key), jb = state.offers.filter(function (o) { return o.email === c.email && o.date === key && (o.status === "accepted" || o.status === "offered"); });
+        var work = jb.filter(function (o) { return o.status === "accepted"; })[0], off = jb[0];
+        var td = el("td", work ? "w" : off ? "o" : a === "unavailable" ? "u" : a === "available" ? "a" : (d.getDay() % 6 === 0 ? "we" : ""), work ? "W" : off ? "?" : a === "unavailable" ? "x" : a === "available" ? "✓" : "");
+        if (work || off) td.title = (work || off).title; tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody); wrap.appendChild(tb); box.appendChild(wrap); return box;
+  }
+  function adminApp() {
+    if (!state.tab) state.tab = "shifts";
+    var f = document.createDocumentFragment();
+    f.appendChild(tabs([["shifts", "Shifts"], ["avail", "Availability"], ["crew", "Crew"]]));
+    f.appendChild(state.tab === "avail" ? adminAvail() : state.tab === "crew" ? adminCrew() : adminShifts());
+    return f;
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!user || !state.role) return;
+    var y = window.scrollY, active = document.activeElement && document.activeElement.id;
+    if (document.activeElement && document.activeElement.matches && document.activeElement.matches("#crew-form input")) return; // do not wipe a form being typed in
+    clear(app);
+    if (state.role === "none") {
+      var c = el("div", "card signin"); c.appendChild(el("h1", null, "You are not on the crew list yet"));
+      c.appendChild(el("p", "muted", "You are signed in as " + user.email + ". Ask Tony" + (CFG.contactPhone ? " on " + CFG.contactPhone : "") + " to add that email address to the crew, then reload this page.")); app.appendChild(c); return;
+    }
+    app.appendChild(state.role === "admin" ? adminApp() : crewApp()); window.scrollTo(0, y);
+  }
+
+  function boot(u) {
+    user = u; stop(); state.role = null; state.tab = null; notice("");
+    $("who").classList.remove("hidden"); $("who-email").textContent = u.email;
+    var em = norm(u.email);
+    if (isAdminEmail(em)) {
+      state.role = "admin";
+      listen(db.collection("crew"), function (s) { state.crew = {}; docs(s).forEach(function (c) { state.crew[c.id] = Object.assign(c, { email: c.id }); }); render(); });
+      listen(db.collection("shifts"), function (s) { state.shifts = docs(s); render(); });
+      listen(db.collection("offers"), function (s) { state.offers = docs(s); render(); });
+      listen(db.collection("availability"), function (s) { state.avail = docs(s); render(); });
+      render();
+    } else {
+      db.collection("crew").doc(em).get().then(function (d) {
+        if (!d.exists || d.data().active === false) { state.role = "none"; render(); return; }
+        state.role = "crew";
+        listen(db.collection("offers").where("email", "==", em), function (s) { state.myOffers = docs(s); render(); });
+        listen(db.collection("availability").where("email", "==", em), function (s) { state.myAvail = docs(s); render(); });
+        render();
+      }).catch(function () { state.role = "none"; render(); });
+    }
+  }
+
+  function init() {
+    $("biz").textContent = (CFG.businessName || "Overdrive") + " crew";
+    if (!configured()) { screenSetup(); return; }
+    firebase.initializeApp(CFG.firebase); auth = firebase.auth(); db = firebase.firestore();
+    $("signout").addEventListener("click", function () { stop(); auth.signOut(); });
+    var d = $("shift-dlg");
+    if (auth.isSignInWithEmailLink(location.href)) {
+      var saved = null; try { saved = localStorage.getItem("crewEmail"); } catch (e) {}
+      if (saved) auth.signInWithEmailLink(saved, location.href).then(function () { history.replaceState(null, "", pageUrl()); }).catch(function (e) { fail(e); screenSignIn(); });
+      else screenSignIn(null, true);
+    }
+    auth.onAuthStateChanged(function (u) { if (u && u.email) boot(u); else if (!auth.isSignInWithEmailLink(location.href)) { user = null; stop(); screenSignIn(); } });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    $("sh-date").addEventListener("change", pickList); $("sh-cancel").addEventListener("click", closeShift); $("shift-form").addEventListener("submit", saveShift);
+    init();
+  });
+})();
+</script>
+
+<dialog id="shift-dlg" aria-labelledby="sh-title-h">
+  <h2 id="sh-title-h">New shift</h2>
+  <form class="form" id="shift-form" method="dialog">
+    <label class="full">Job name<input id="sh-title" type="text" required placeholder="Smith wedding, FOH"></label>
+    <label>Date<input id="sh-date" type="date" required></label>
+    <label>Crew needed<input id="sh-needed" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label>Start<input id="sh-start" type="time"></label>
+    <label>Finish<input id="sh-end" type="time"></label>
+    <label class="full">Venue<input id="sh-venue" type="text"></label>
+    <label class="full">Notes for the crew<textarea id="sh-notes" placeholder="Bump-in time, dress, parking, what to bring"></textarea></label>
+    <div class="full field"><span style="font-weight:600">Offer this shift to</span><div class="picks" id="sh-picks"></div></div>
+    <div class="full actions"><button class="btn ghost" type="button" id="sh-cancel">Cancel</button><button class="btn" type="submit" id="sh-save">Save shift</button></div>
+  </form>
+</dialog>
+</body>
+</html>

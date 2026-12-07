@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && me() == 'overdrivestudios21@gmail.com'; }
+    function isCrew() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/crew/$(me()))
+        && get(/databases/$(database)/documents/crew/$(me())).data.active == true;
+    }
+
+    // People on the crew list. Crew can read only their own entry.
+    match /crew/{email} {
+      allow read: if isAdmin() || (signedIn() && email == me());
+      allow write: if isAdmin();
+    }
+
+    // Shifts are private to the admin.
+    match /shifts/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // One offer per person per shift. Crew see only their own and can only accept or decline.
+    match /offers/{id} {
+      allow read: if isAdmin() || (isCrew() && resource.data.email == me());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isCrew()
+        && resource.data.email == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+        && request.resource.data.status in ['accepted', 'declined']
+        && resource.data.status in ['offered', 'accepted', 'declined']
+      );
+    }
+
+    // Days a person marks themselves available or unavailable.
+    match /availability/{id} {
+      allow read: if isAdmin() || (isCrew() && resource.data.email == me());
+      allow create, update: if isAdmin() || (
+        isCrew()
+        && request.resource.data.email == me()
+        && id == me() + '__' + request.resource.data.date
+        && request.resource.data.state in ['available', 'unavailable']
+      );
+      allow delete: if isAdmin() || (isCrew() && resource.data.email == me());
+    }
+  }
+}
